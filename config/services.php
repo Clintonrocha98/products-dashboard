@@ -36,6 +36,7 @@ return [
     ],
     'six' => [
         'endpoint' => env('SIX_API_ENDPOINT'),
+        'cache_ttl' => 300
     ],
 
 ];
