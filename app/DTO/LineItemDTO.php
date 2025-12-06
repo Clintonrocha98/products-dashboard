@@ -2,6 +2,8 @@
 
 namespace App\DTO;
 
+use App\ValueObject\Money;
+
 class LineItemDTO
 {
     public function __construct(
@@ -9,8 +11,9 @@ class LineItemDTO
         public int $productId,
         public string $name,
         public int $quantity,
-        public float $price,
-        public float $total,
+        public string $currency,
+        public Money $price,
+        public Money $total,
     ) {
     }
 
@@ -21,8 +24,9 @@ class LineItemDTO
             productId: $data['product_id'],
             name: $data['name'],
             quantity: $data['quantity'],
-            price: (float) $data['price'],
-            total: (float) $data['price'] * $data['quantity'],
+            currency: $data['currency'],
+            price: Money::make((float) $data['price'], $data['currency']),
+            total: Money::make((float) $data['price'] * (int) $data['quantity'], $data['currency'])
         );
     }
 }
