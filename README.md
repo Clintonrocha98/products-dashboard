@@ -25,6 +25,7 @@ O projeto utiliza:
 
 * PHP 8+
 * Laravel 10
+* Pest v4 para testes
 * Blade
 * Bootstrap 5
 * Chart.js
@@ -72,7 +73,13 @@ npm install
 npm run build
 ```
 
-### 2. Configurar arquivo `.env`
+### 2. Gerar App Key
+
+```
+php artisan key:generate
+```
+
+### 3. Configurar arquivo `.env`
 
 Defina a URL da API:
 
@@ -80,7 +87,7 @@ Defina a URL da API:
 SIX_API_ENDPOINT=https://dev-crm.ogruposix.com/candidato-teste-pratico-backend-dashboard/test-orders
 ```
 
-### 3. Rodar o servidor
+### 4. Rodar o servidor
 
 ```
 composer run dev
@@ -120,7 +127,7 @@ Isto permite que qualquer pessoa execute o dashboard mesmo sem acesso à API ori
 
 ## Rodando os Testes
 
-O projeto possui cobertura de testes unitários e de feature utilizando Pest v4.
+O projeto possui cobertura de testes utilizando Pest v4.
 
 Para executar todos os testes:
 
