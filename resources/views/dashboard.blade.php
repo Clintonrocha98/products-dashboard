@@ -14,7 +14,7 @@
             <div class="col-md-6">
                 <x-dashboard.kpi-card
                     title="Receita Total"
-                    :value="number_format($kpis['total_revenue'], 2, ',', '.')"
+                    :value="$kpis['total_revenue']"
                     border="success"
                 />
             </div>
@@ -29,6 +29,10 @@
             <div class="col-md-4">
                 <x-dashboard.revenue-week :revenue="$kpis['revenue_daily']"/>
             </div>
+        </div>
+
+        <div>
+            <x-dashboard.ranking-customers :ranking-customers="$kpis['ranking_customers']"/>
         </div>
 
         <h2 class="mb-3">Lista de Pedidos</h2>
