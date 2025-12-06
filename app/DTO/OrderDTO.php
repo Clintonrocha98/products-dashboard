@@ -2,6 +2,7 @@
 
 namespace App\DTO;
 
+use App\ValueObject\Money;
 use Illuminate\Support\Carbon;
 
 class OrderDTO
@@ -12,8 +13,9 @@ class OrderDTO
     public function __construct(
         public int $id,
         public string $email,
+        public string $currency,
         public Carbon $createdAt,
-        public float $total,
+        public Money $total,
         public array $lineItems,
         public CustomerDTO $customer,
     ) {
@@ -24,13 +26,24 @@ class OrderDTO
         return new self(
             id: $data['id'],
             email: $data['email'],
+            currency: $data['currency'],
             createdAt: Carbon::parse($data['created_at']),
-            total: (float) str_replace(',', '', $data['total_price']),
+            total: Money::make(self::normalizeNumber($data['total_price']), $data['currency']),
             lineItems: array_map(
-                fn($li) => LineItemDTO::make($li),
+                fn($item) => LineItemDTO::make([
+                    ...$item,
+                    'currency' => $data['currency']
+                ]),
                 $data['line_items']
             ),
             customer: CustomerDTO::make($data['customer']),
         );
+    }
+
+    private static function normalizeNumber(string $value): float
+    {
+        $value = str_replace(',', '', $value);
+        $value = str_replace(',', '.', $value);
+        return (float) $value;
     }
 }
