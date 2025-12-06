@@ -4,7 +4,7 @@
 
 @php
     $labels = collect($products)->pluck('name');
-    $values = collect($products)->pluck('revenue');
+    $values = collect($products)->pluck('revenue')->map(fn($money) => $money->raw());
 @endphp
 
 <div class="card h-100">
@@ -37,7 +37,7 @@
                                 beginAtZero: true,
                                 ticks: {
                                     callback(value) {
-                                        return 'R$ ' + value.toLocaleString('pt-BR');
+                                        return 'US$ ' + value.toLocaleString('en');
                                     }
                                 }
                             }
