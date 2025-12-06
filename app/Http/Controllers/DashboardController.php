@@ -11,6 +11,7 @@ class DashboardController extends Controller
     public function __invoke(Request $request)
     {
         $allOrders = app(OrderService::class)->fetch();
+
         $orders = $allOrders;
 
         if ($request->filled('start') && $request->filled('end')) {
