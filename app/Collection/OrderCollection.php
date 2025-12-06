@@ -3,6 +3,7 @@
 namespace App\Collection;
 
 use App\DTO\OrderDTO;
+use App\ValueObject\Money;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -19,9 +20,17 @@ class OrderCollection extends Collection
         );
     }
 
-    public function totalRevenue(): float
+    public function totalRevenue(): Money
     {
-        return $this->sum(fn($order) => $order->total);
+        $currency = $this->first()?->total->currency ?? 'USD';
+
+        $total = Money::make(0, $currency);
+
+        foreach ($this as $order) {
+            $total = $total->add($order->total);
+        }
+
+        return $total;
     }
 
     public function totalOrders(): int
@@ -31,33 +40,42 @@ class OrderCollection extends Collection
 
     public function revenueByDate(string $format = 'Y-m-d'): array
     {
+        $currency = $this->first()?->total->currency ?? 'USD';
+
         return $this
             ->groupBy(fn($order) => $order->createdAt->format($format))
-            ->map(fn($orders) => $orders->sum(fn($order) => $order->total))
+            ->map(function ($orders) use ($currency) {
+                return $orders->reduce(
+                    fn(Money $carry, $order) => $carry->add($order->total),
+                    Money::make(0, $currency)
+                );
+            })
             ->toArray();
     }
 
     public function topProducts(int $limit = 5): array
     {
         $flat = [];
+        $currency = $this->first()?->total->currency ?? 'USD';
 
         foreach ($this as $order) {
-            foreach ($order->lineItems as $li) {
-                if (!isset($flat[$li->productId])) {
-                    $flat[$li->productId] = [
-                        'product_id' => $li->productId,
-                        'name' => $li->name,
+            foreach ($order->lineItems as $item) {
+                if (!isset($flat[$item->productId])) {
+                    $flat[$item->productId] = [
+                        'product_id' => $item->productId,
+                        'name' => $item->name,
                         'quantity' => 0,
-                        'revenue' => 0.0,
+                        'revenue' => Money::make(0, $currency),
                     ];
                 }
 
-                $flat[$li->productId]['quantity'] += $li->quantity;
-                $flat[$li->productId]['revenue'] += $li->total;
+                $flat[$item->productId]['quantity'] += $item->quantity;
+                $flat[$item->productId]['revenue'] =
+                    $flat[$item->productId]['revenue']->add($item->total);
             }
         }
 
-        usort($flat, fn($a, $b) => $b['revenue'] <=> $a['revenue']);
+        usort($flat, fn($a, $b) => $b['revenue']->raw() <=> $a['revenue']->raw());
 
         return array_slice($flat, 0, $limit);
     }
@@ -77,23 +95,26 @@ class OrderCollection extends Collection
 
     public function rankingByCustomer(): array
     {
+        $currency = $this->first()?->total->currency ?? 'USD';
         $ranking = [];
 
-        /** @var OrderDTO $order */
         foreach ($this as $order) {
-            if (!isset($ranking[$order->customer->email])) {
-                $ranking[$order->customer->email] = [
-                    'email' => $order->customer->email,
+            $key = $order->customer->email;
+
+            if (!isset($ranking[$key])) {
+                $ranking[$key] = [
+                    'name' => $order->customer->firstName,
+                    'email' => $key,
                     'orders' => 0,
-                    'spent' => 0.0,
+                    'spent' => Money::make(0, $currency),
                 ];
             }
 
-            $ranking[$order->customer->email]['orders']++;
-            $ranking[$order->customer->email]['spent'] += $order->total;
+            $ranking[$key]['orders']++;
+            $ranking[$key]['spent'] = $ranking[$key]['spent']->add($order->total);
         }
 
-        usort($ranking, fn($a, $b) => $b['spent'] <=> $a['spent']);
+        usort($ranking, fn($a, $b) => $b['spent']->raw() <=> $a['spent']->raw());
 
         return $ranking;
     }
