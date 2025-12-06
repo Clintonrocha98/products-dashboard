@@ -2,6 +2,8 @@
 
 Este projeto implementa um dashboard analítico utilizando Laravel, consumindo dados de uma API externa. O objetivo é demonstrar domínio em arquitetura backend, processamento de dados, uso de coleções, DTOs, Value Objects e apresentação de métricas em uma interface simples construída com Blade e Bootstrap.
 
+> [Link do desafio original](https://github.com/Gregory-Pattrick/DashboardBackend-GrupoSix)
+
 ## Contexto do Desafio
 
 Temos um endpoint público contendo dados de pedidos, produtos e clientes, utilizados para composição de métricas e KPIs em um painel administrativo.
