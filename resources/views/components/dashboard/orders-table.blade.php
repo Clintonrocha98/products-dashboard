@@ -6,6 +6,20 @@
 @php
     /** @var OrderDTO[] $orders */
 @endphp
+<form method="GET" class="row g-2 mb-3 d-flex justify-content-end align-items-center">
+    <div class="col-auto">
+        <label class="form-label mb-0">Intervalo: </label>
+    </div>
+    <div class="col-auto">
+        <input type="date" name="start" value="{{ request('start') }}" class="form-control">
+    </div>
+    <div class="col-auto">
+        <input type="date" name="end" value="{{ request('end') }}" class="form-control">
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+    </div>
+</form>
 
 <div class="card">
     <div class="card-body p-0">
@@ -22,15 +36,19 @@
                 </thead>
 
                 <tbody>
-                @foreach ($orders as $order)
+                @forelse ($orders as $order)
                     <tr>
                         <td>{{ $order->id }}</td>
                         <td>{{ $order->customer->firstName . ' ' . $order->customer->lastName }}</td>
                         <td>{{ $order->email }}</td>
-                        <td>{{ $order->createdAt->format('d/m/Y H:i') }}</td>
-                        <td>R$ {{ number_format($order->total, 2, ',', '.') }}</td>
+                        <td>{{ $order->createdAt->format('d/m/Y') }}</td>
+                        <td>{{ $order->total->formatted() }}</td>
                     </tr>
-                @endforeach
+                @empty
+                    <tr>
+                        <td colspan="5" class="text-center">Nenhum pedido encontrado.</td>
+                    </tr>
+                @endforelse
                 </tbody>
 
             </table>
