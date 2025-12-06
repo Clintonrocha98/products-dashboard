@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Collection\OrderCollection;
 use Illuminate\Support\Facades\Http;
+use Throwable;
 
 class OrderService
 {
@@ -20,21 +21,12 @@ class OrderService
 
         try {
             $response = Http::get(config('services.six.endpoint'));
-        } catch (\Throwable $e) {
+            $json = $response->json();
+        } catch (Throwable $e) {
             return OrderCollection::fromApi([]);
         }
 
         if (!$response->ok()) {
-            return OrderCollection::fromApi([]);
-        }
-
-        $json = $response->json();
-
-        $invalid = empty($json)
-            || !isset($json['orders'])
-            || !is_array($json['orders']);
-
-        if ($invalid) {
             return OrderCollection::fromApi([]);
         }
 
