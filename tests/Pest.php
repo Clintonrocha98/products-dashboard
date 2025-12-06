@@ -12,8 +12,8 @@
 */
 
 pest()->extend(Tests\TestCase::class)
- // ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
-    ->in('Feature');
+    // ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+    ->in('Feature', 'Unit');
 
 /*
 |--------------------------------------------------------------------------
@@ -41,7 +41,41 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+function orderPayload(): array
 {
-    // ..
+    return [
+        'order' => [
+            'id' => 41980000,
+            'email' => 'jacobcarter699@hotmail.com',
+            'created_at' => '2025-11-03 19:45:02-03:00',
+            'currency' => 'USD',
+            'total_price' => '2,274.47',
+
+            'customer' => [
+                'id'=> 123456789,
+                'first_name' => 'Jacob',
+                'last_name' => 'Carter',
+                'email' => 'jacobcarter699@hotmail.com',
+            ],
+
+            'line_items' => [
+                [
+                    'id' => 987654321,
+                    'product_id' => 25951964,
+                    'name' => 'FloraSlim 12 Bottles',
+                    'quantity' => 1,
+                    "price" => 2169.47,
+                    'total_price' => '2,169.47',
+                ],
+                [
+                    'id' => 987654322,
+                    'product_id' => 27189352,
+                    'name' => 'Priority Shipping',
+                    'quantity' => 1,
+                    "price" => 105.00,
+                    'total_price' => '105.00',
+                ],
+            ],
+        ],
+    ];
 }
