@@ -1,59 +1,138 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Dashboard Backend – Teste Técnico
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Este projeto implementa um dashboard analítico utilizando Laravel, consumindo dados de uma API externa. O objetivo é demonstrar domínio em arquitetura backend, processamento de dados, uso de coleções, DTOs, Value Objects e apresentação de métricas em uma interface simples construída com Blade e Bootstrap.
 
-## About Laravel
+## Contexto do Desafio
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Temos um endpoint público contendo dados de pedidos, produtos e clientes, utilizados para composição de métricas e KPIs em um painel administrativo.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+O desafio consiste em:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+* Consumir a API externa.
+* Normalizar e tratar os dados recebidos.
+* Calcular métricas de pedidos, produtos e clientes.
+* Exibir informações em um dashboard com KPIs, gráfico e tabela paginada.
 
-## Learning Laravel
+Endpoint original do desafio:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```
+https://dev-crm.ogruposix.com/candidato-teste-pratico-backend-dashboard/test-orders
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Tecnologias e Arquitetura
 
-## Laravel Sponsors
+O projeto utiliza:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+* PHP 8+
+* Laravel 10
+* Blade
+* Bootstrap 5
+* Chart.js
+* Cache com Laravel Cache
+* Collections customizadas
+* DTOs e Value Objects (`Money`)
 
-### Premium Partners
+### Estrutura relevante do projeto
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```
+app/
+├── Collection/OrderCollection.php
+├── DTO/
+│   ├── CustomerDTO.php
+│   ├── LineItemDTO.php
+│   └── OrderDTO.php
+├── Services/OrderService.php
+├── ValueObject/Money.php
+└── Http/Controllers/DashboardController.php
 
-## Contributing
+resources/views/
+├── dashboard.blade.php
+└── components/dashboard/
+    ├── kpi-card.blade.php
+    ├── ranking-customers.blade.php
+    ├── revenue-week.blade.php
+    ├── top-products.blade.php
+    └── orders-table.blade.php
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+A lógica principal concentra-se em:
 
-## Code of Conduct
+* `OrderService`: consumo da API e cache dos dados.
+* `OrderCollection`: agregações e cálculos de métricas.
+* `DTOs`: normalização dos dados brutos da API.
+* `Money`: formatação e operações com valores financeiros.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Instalação e Uso
 
-## Security Vulnerabilities
+### 1. Instalar dependências
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```
+composer install
+npm install
+npm run build
+```
 
-## License
+### 2. Configurar arquivo `.env`
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Defina a URL da API:
+
+```
+SIX_API_ENDPOINT=https://dev-crm.ogruposix.com/candidato-teste-pratico-backend-dashboard/test-orders
+```
+
+### 3. Rodar o servidor
+
+```
+composer run dev
+```
+
+Acesse:
+
+```
+http://localhost:8000/
+```
+
+## Uso de Mock da API
+
+Como a API do desafio pode ficar indisponível futuramente, foi incluído um dump da resposta real para facilitar a execução do projeto sem depender do endpoint remoto.
+
+O arquivo de mock está disponível em:
+
+```
+storage/private/orders.json
+```
+
+Para utilizá-lo, basta substituir a chamada no controller:
+
+Original:
+
+```php
+$allOrders = app(OrderService::class)->fetch();
+```
+
+Usando mock:
+
+```php
+$allOrders = app(OrderService::class)->fakeFetch();
+```
+
+Isto permite que qualquer pessoa execute o dashboard mesmo sem acesso à API original.
+
+## Rodando os Testes
+
+O projeto possui cobertura de testes unitários e de feature utilizando Pest v4.
+
+Para executar todos os testes:
+
+```
+php artisan test
+```
+
+Os testes incluem:
+
+* Testes unitários de:
+
+    * Money (Value Object)
+    * OrderDTO e LineItemDTO
+    * OrderCollection (métricas, ranking, agrupamentos, filtros)
+
