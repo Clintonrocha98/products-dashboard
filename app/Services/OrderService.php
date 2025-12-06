@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Collection\OrderCollection;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 class OrderService
@@ -34,4 +35,12 @@ class OrderService
 
         return OrderCollection::fromApi($json['orders']);
     }
+
+    public function fakeFetch(): OrderCollection
+    {
+        $json = json_decode(Storage::get('orders.json'), true);
+
+        return OrderCollection::fromApi($json['orders'] ?? []);
+    }
+
 }
